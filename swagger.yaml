@@ -1,0 +1,542 @@
+openapi: 3.0.0
+info:
+  title: Fitness Tracker API
+  description: API for managing fitness tracker data
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@fitnessapi.com
+
+servers:
+  - url: http://localhost:3000/api
+
+paths:
+  /user/getAll:
+    get:
+      summary: Retrieve all users
+      tags:
+        - Users
+      responses:
+        200:
+          description: Successfully retrieved all users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    userId:
+                      type: string
+                    firstName:
+                      type: string
+                    lastName:
+                      type: string
+                    email:
+                      type: string
+                    weightPreferenceUnit:
+                      type: string
+                    lastTimeUsed:
+                      type: string
+                      format: date-time
+        500:
+          description: Internal server error
+
+  /user/steps/{userId}:
+    get:
+      summary: Retrieve step data for a specific user
+      tags:
+        - Users
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+          description: The ID of the user
+      responses:
+        200:
+          description: Successfully retrieved step data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userId:
+                    type: string
+                  steps:
+                    type: number
+                  lastTimeUsed:
+                    type: string
+                    format: date-time
+        404:
+          description: User not found
+        500:
+          description: Internal server error
+
+  /exercise:
+    post:
+      summary: Add a new exercise for a user
+      tags:
+        - Exercises
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  description: The ID of the user
+                title:
+                  type: string
+                  description: Title of the exercise
+                exercise:
+                  type: array
+                  description: List of exercise details
+                  items:
+                    type: object
+                    properties:
+                      weight:
+                        type: number
+                        description: Weight lifted
+                      reps:
+                        type: number
+                        description: Number of repetitions
+                exerciseDate:
+                  type: string
+                  format: date
+                  description: Date of the exercise
+      responses:
+        200:
+          description: Exercise successfully added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: number
+                  data:
+                    type: object
+                    properties:
+                      userId:
+                        type: string
+                      title:
+                        type: string
+                      exercise:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            weight:
+                              type: number
+                            reps:
+                              type: number
+                            createdAt:
+                              type: string
+                              format: date-time
+                      exerciseDate:
+                        type: string
+                        format: date
+        400:
+          description: Bad request or error occurred
+
+  /exercise/getAll/{date}:
+    get:
+      summary: Retrieve all exercises for a specific date
+      tags:
+        - Exercises
+      parameters:
+        - in: path
+          name: date
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Date for which to retrieve exercises
+      responses:
+        200:
+          description: Successfully retrieved exercises
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: number
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        _id:
+                          type: string
+                        userId:
+                          type: string
+                        title:
+                          type: string
+                        exercise:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              weight:
+                                type: number
+                              reps:
+                                type: number
+                              createdAt:
+                                type: string
+                                format: date-time
+                        exerciseDate:
+                          type: string
+                          format: date
+        400:
+          description: Bad request or error occurred
+
+  /exercise/{userId}/{date}:
+    get:
+      summary: Get all exercises for a specific user on a specific date
+      tags:
+        - Exercises
+      description: Returns a list of exercises for a given userId and date.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          description: The ID of the user
+          schema:
+            type: string
+            example: "abc123"
+        - in: path
+          name: date
+          required: true
+          description: The date for which exercises are being requested
+          schema:
+            type: string
+            format: date
+            example: "2024-12-15"
+      responses:
+        200:
+          description: Successfully retrieved exercises for the given userId and date
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 200
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        userId:
+                          type: string
+                          example: "abc123"
+                        exerciseDate:
+                          type: string
+                          format: date-time
+                          example: "2024-12-15T10:30:00Z"
+        400:
+          description: Invalid request (missing userId or date)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 400
+                  error:
+                    type: string
+                    example: "User ID is required"
+        404:
+          description: No exercises found for the provided date and userId
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 404
+                  error:
+                    type: string
+                    example: "No exercises found"
+        500:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: integer
+                    example: 500
+                  error:
+                    type: string
+                    example: "Internal server error"
+
+  /exercise/update/{exerciseId}:
+    post:
+      summary: Add weight and reps to an exercise by exercise ID
+      tags:
+        - Exercises
+      parameters:
+        - in: path
+          name: exerciseId
+          required: true
+          description: The ID of the exercise to update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weight:
+                  type: number
+                  description: The weight to add
+                reps:
+                  type: number
+                  description: The reps to add
+              required:
+                - weight
+                - reps
+      responses:
+        200:
+          description: Exercise updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: number
+                  data:
+                    type: object
+        400:
+          description: Bad request (missing or invalid fields)
+        404:
+          description: Exercise not found
+        500:
+          description: Internal server error
+
+
+  /exercise/getComments:
+  get:
+    summary: Get all comments for a specific exercise by exercise ID
+    tags:
+      - Exercise Comment
+    parameters:
+      - in: query
+        name: exerciseId
+        required: true
+        description: The ID of the exercise to fetch comments for
+        schema:
+          type: string
+          example: "60c72b2f9b1d8e0b9c32e0b1"
+    responses:
+      200:
+        description: A list of comments for the exercise
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: number
+                  example: 200
+                data:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      userId:
+                        type: string
+                      exerciseId:
+                        type: string
+                      title:
+                        type: string
+                      comment:
+                        type: string
+                      createdAt:
+                        type: string
+                        format: date-time
+                      updatedAt:
+                        type: string
+                        format: date-time
+      404:
+        description: No comments found for this exercise
+      500:
+        description: Internal server error
+
+
+ 
+  /exercise/createComment/{userId}/{exerciseId}:
+    post:
+      summary: Add a new comment for a specific exercise by user ID and exercise ID
+      tags:
+        - Exercise Comment
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          description: The ID of the user adding the comment
+          schema:
+            type: string
+            example: "abc123"
+        - in: path
+          name: exerciseId
+          required: true
+          description: The ID of the exercise to comment on
+          schema:
+            type: string
+            example: "60c72b2f9b1d8e0b9c32e0b1"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  description: The title of the comment
+                comment:
+                  type: string
+                  description: The content of the comment
+              required:
+                - title
+                - comment
+      responses:
+        201:
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: number
+                    example: 201
+                  message:
+                    type: string
+                    example: "Comment created successfully"
+                  data:
+                    type: object
+                    properties:
+                      exerciseId:
+                        type: string
+                      userId:
+                        type: string
+                      title:
+                        type: string
+                      comment:
+                        type: string
+                      createdAt:
+                        type: string
+                        format: date-time
+        400:
+          description: Bad request (missing required fields)
+        500:
+          description: Internal server error
+
+/exercise/calendar:
+  get:
+    summary: Get exercises scheduled for a specific month and year
+    description: Retrieves exercises scheduled for a specific month and year for a specific user, with optional search functionality for exercise titles.
+    parameters:
+      - name: year
+        in: query
+        description: The year for which to retrieve the exercise schedules. Defaults to the current year if not provided.
+        required: false
+        schema:
+          type: integer
+          example: 2024
+      - name: month
+        in: query
+        description: The month for which to retrieve the exercise schedules (1-based index, i.e., 1 for January). Defaults to the current month if not provided.
+        required: false
+        schema:
+          type: integer
+          example: 3
+      - name: search
+        in: query
+        description: A search query to filter exercises by title (case-insensitive).
+        required: false
+        schema:
+          type: string
+          example: yoga
+      - name: userId
+        in: query
+        description: The ID of the user whose exercises are being retrieved.
+        required: true
+        schema:
+          type: string
+          example: "abc123"
+    responses:
+      '200':
+        description: Successfully retrieved the exercise schedules for the specified month and year.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                year:
+                  type: integer
+                  example: 2024
+                month:
+                  type: integer
+                  example: 3
+                startDate:
+                  type: string
+                  format: date
+                  example: "2024-03-01"
+                endDate:
+                  type: string
+                  format: date
+                  example: "2024-03-31"
+                scheduledExercises:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      title:
+                        type: string
+                        example: "Yoga"
+                      ids:
+                        type: array
+                        items:
+                          type: string
+                          example: "6495f0c2d3e8b6f9a6c0a7b1"
+                      dates:
+                        type: array
+                        items:
+                          type: string
+                          example: "2024-03-05"
+      '404':
+        description: No exercises found for the given date range, search query, and user ID.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
+                  example: "No exercises found"
+      '500':
+        description: Internal server error
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                error:
+                  type: string
+                  example: "Internal server error"

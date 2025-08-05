@@ -1,0 +1,34 @@
+erDiagram
+    EXERCISE }|..|{ EXERCISE_COMMENT : has
+    EXERCISE ||--|{ USER : contains
+    EXERCISE_COMMENT ||--|{ USER : contains
+
+USER {
+    _id string
+    deviceId string
+    firstName string
+    lastName string
+    email string
+    weightPreferenceUnit string "lbs | kg - (default lbs)"
+    password string
+    createdAt date
+    updatedAt date
+    lastTimeUsed string
+}
+
+EXERCISE {
+    UserId USER
+    title string
+    weight number "show unit according to user preference"
+    reps number
+    createdAt date
+    updatedAt date
+}
+
+EXERCISE_COMMENT {
+    exerciseId EXERCISE
+    userId USER
+    title string
+    comment string
+    createdAt date
+}

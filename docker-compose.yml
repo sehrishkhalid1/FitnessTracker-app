@@ -1,0 +1,32 @@
+version: '3.8'
+services:
+  node-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '6001:6001'  # For WebSocket
+      - '6002:6002'  # For Express Server
+    env_file:
+      - .env  # Load environment variables from .env file
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - KAFKA_CA_CERT=${KAFKA_CA_CERT}
+      - KAFKA_CLIENT_CERT=${KAFKA_CLIENT_CERT}
+      - KAFKA_CLIENT_KEY=${KAFKA_CLIENT_KEY}
+      - MONGODB_URI=${MONGODB_URI}  # MongoDB connection URI
+    # depends_on:
+    #   - mongodb
+    restart: unless-stopped
+
+  # mongodb:
+  #   image: mongo:latest
+  #   container_name: mongo
+  #   ports:
+  #     - '27017:27017'
+  #   volumes:
+  #     - ./data/db:/data/db
+  #   restart: unless-stopped
+
+volumes:
+  node_modules:
